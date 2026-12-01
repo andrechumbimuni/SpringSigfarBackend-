@@ -18,8 +18,8 @@ import java.time.LocalDateTime;
 public class PedidoDeVenta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column Long idpedido;
-
+    @Column(name = "id_pedido", nullable = false)
+    private Long idPedido;
     @Column(name = "nro_pedido", nullable = false, unique = true, length = 50)
     private String nroPedido;
     @Column(name = "id_cliente", nullable = false)

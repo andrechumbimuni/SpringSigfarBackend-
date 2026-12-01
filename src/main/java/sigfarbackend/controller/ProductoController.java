@@ -35,18 +35,14 @@ public class ProductoController {
      }
      @GetMapping("/{id}")
      public ResponseEntity<?> obtenerPorId(Long id) {
-         logger.info(">obtener producto id: {}", id);
+         logger.info(">obtener producto id: " + id);
          try {
              Producto producto = productoService.obtenerPorId(id);
              return  ResponseEntity.ok(producto);
          } catch (Exception e) {
              logger.error("Error al obtener producto por id", e);
              return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                     .body(ErrorResponse.builder()
-                             .message(e.getMessage())
-                             .build()
-                     );
+                     .body(ErrorResponse.builder().message(e.getMessage()).build());
          }
      }
-
 }
