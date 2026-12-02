@@ -13,7 +13,7 @@ import sigfarbackend.repository.PedidoDeVentaRepository;
 import sigfarbackend.repository.ProductoRepository;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 @Service
@@ -34,14 +34,18 @@ public class PedidoDeVentaService {
     @Transactional
     public PedidoResponse agregarItemAlCarrito(AgregarItemRequest request) {
         PedidoDeVenta pedido = pedidoDeVentaRepository.findByIdClienteAndEstado(request.getIdCliente(), "EN_CARRITO")
-                .orElseGet(() -> pedidoDeVentaRepository.save(PedidoDeVenta.builder().nroPedido("BORRADOR-" + UUID.randomUUID().toString().substring(0, 8))
-                        .idCliente(request.getIdCliente())
-                        .fechaPedido(LocalDateTime.now())
-                        .subtotal(BigDecimal.ZERO)
-                        .flete(BigDecimal.ZERO)
-                        .total(BigDecimal.ZERO)
-                        .estado("EN_CARRITO")
-                        .build()));
+                .orElseGet(() -> {
+                        long siguienteCorrelativo = pedidoDeVentaRepository.count() + 1;
+                        String nroBorrador = String.format("BORRADOR-%03d", siguienteCorrelativo);
+                        return pedidoDeVentaRepository.save(PedidoDeVenta.builder()
+                                .idCliente(request.getIdCliente())
+                                .fechaPedido(LocalDate.now())
+                                .subtotal(BigDecimal.ZERO)
+                                .flete(BigDecimal.ZERO)
+                                .total(BigDecimal.ZERO)
+                                .estado("EN_CARRITO")
+                                .build());
+                });
         detallePedidoService.agregarItem(pedido, request);
         List<DetallePedido> detalles = detallePedidoService.obtenerDetallesPorPedido(pedido.getIdPedido());
         BigDecimal nuevoSubtotal = detalles.stream()
@@ -66,7 +70,10 @@ public class PedidoDeVentaService {
             productoRepository.save(prod);
         }
         BigDecimal flete = "Delivery".equalsIgnoreCase(request.getModalidadEnvio()) ? new BigDecimal("5.00") : BigDecimal.ZERO;
-        pedido.setNroPedido("PED-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        String nroOficial = String.format("PED-%03d",pedido.getIdPedido());
+
+        pedido.setNroPedido(nroOficial);
+        pedido.setFechaPedido(LocalDate.now());
         pedido.setModalidadEnvio(request.getModalidadEnvio());
         pedido.setMedioPago(request.getMedioPago());
         pedido.setFlete(flete);

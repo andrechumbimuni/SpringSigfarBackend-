@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "pedidodeventa")
@@ -25,7 +25,7 @@ public class PedidoDeVenta {
     @Column(name = "id_cliente", nullable = false)
     private Long idCliente;
     @Column(name = "fecha_pedido", nullable = false)
-    private LocalDateTime fechaPedido;
+    private LocalDate fechaPedido;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
     @Column(precision = 10, scale = 2)
